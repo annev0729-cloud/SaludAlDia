@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Salud Al Día - Atención Preventiva y Vacunación</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Encabezado y Navegación Enfocada -->
+  <header class="main-header">
+    <div class="header-container">
+      <div class="brand">
+        <span class="logo-icon" aria-hidden="true">🏥</span>
+        <div>
+          <h1>Salud Al Día</h1>
+          <p class="tagline">Prevención, vacunación y cuidado accesible para todos</p>
+        </div>
+      </div>
+
+      <nav aria-label="Perfiles de atención" class="segment-nav">
+        <button type="button" class="nav-btn active" data-target="view-adultos" aria-pressed="true">
+          🩺 Atención Preventiva
+        </button>
+        <button type="button" class="nav-btn" data-target="view-familias" aria-pressed="false">
+          👶 Vacunación Infantil
+        </button>
+        <button type="button" class="nav-btn" data-target="view-mayores" aria-pressed="false">
+          👴 Trámites Simples (Adulto Mayor)
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Notificaciones de estado del sistema -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <main class="app-container">
+    <!-- =================================================================== -->
+    <!-- PANTALLA 1: ADULTOS - ATENCIÓN PREVENTIVA                           -->
+    <!-- =================================================================== -->
+    <section id="view-adultos" class="view-section active" aria-labelledby="title-adultos">
+      <div class="section-header">
+        <h2 id="title-adultos">Consultas Médicas y Chequeos Preventivos</h2>
+        <p>Encuentra centros cercanos, compara costos y tiempos de espera, y reserva tu chequeo.</p>
+      </div>
+
+      <!-- Buscador y Filtros (Clasificación Múltiple) -->
+      <div class="control-bar card">
+        <div class="form-group">
+          <label for="s1-search">Buscar centro o servicio</label>
+          <input type="search" id="s1-search" placeholder="Ej. Cardiología, Miraflores, Clínica...">
+        </div>
+        <div class="form-group">
+          <label for="s1-specialty">Especialidad</label>
+          <select id="s1-specialty">
+            <option value="todas">Todas las especialidades</option>
+            <option value="Medicina General">Medicina General</option>
+            <option value="Cardiología">Cardiología</option>
+            <option value="Dermatología">Dermatología</option>
+            <option value="Nutrición">Nutrición</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="s1-site">Sede / Distrito</label>
+          <select id="s1-site">
+            <option value="todas">Todas las sedes</option>
+            <option value="San Isidro">San Isidro</option>
+            <option value="Miraflores">Miraflores</option>
+            <option value="Surco">Santiago de Surco</option>
+            <option value="Jesús María">Jesús María</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="s1-availability">Disponibilidad</label>
+          <select id="s1-availability">
+            <option value="todas">Cualquier horario</option>
+            <option value="Hoy">Atención Hoy</option>
+            <option value="Mañana">Mañana</option>
+            <option value="Esta semana">Esta semana</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="layout-grid-main">
+        <!-- Columna Principal: Centros Médicos y Chequeos Preventivos -->
+        <div class="main-stack">
+          <div>
+            <h3 class="sub-heading">Centros de Salud Disponibles</h3>
+            <div id="s1-centers-grid" class="cards-grid"></div>
+          </div>
+
+          <div class="card">
+            <h3 class="sub-heading">Paquetes de Chequeos Preventivos</h3>
+            <div id="s1-checkups-grid" class="cards-grid"></div>
+          </div>
+        </div>
+
+        <!-- Columna Lateral: Comparador y Asistente IA -->
+        <aside class="sidebar-stack">
+          <!-- Asistente IA Preventivo -->
+          <div class="card ai-box">
+            <span class="ai-tag">✨ Asistente IA • Orientador Preventivo</span>
+            <p class="ai-intro">Recibe una recomendación de chequeo y centro según tu preferencia principal.</p>
+            <div class="form-group mb-1">
+              <label for="s1-ai-pref">¿Qué priorizas hoy?</label>
+              <select id="s1-ai-pref">
+                <option value="rapidez">Menor tiempo de espera</option>
+                <option value="costo">Menor costo en soles</option>
+                <option value="cercania">Menor distancia</option>
+              </select>
+            </div>
+            <button type="button" id="s1-ai-btn" class="btn-accent full-width">Recomendar chequeo y centro</button>
+
+            <div id="s1-ai-output" class="ai-response hidden">
+              <p id="s1-ai-text" class="ai-suggestion"></p>
+              <details class="ai-explain">
+                <summary>¿Por qué esta sugerencia?</summary>
+                <p id="s1-ai-reason"></p>
+              </details>
+              <div class="ai-controls">
+                <button type="button" id="s1-ai-accept" class="btn-primary btn-sm">Aceptar y reservar</button>
+                <button type="button" id="s1-ai-modify" class="btn-secondary btn-sm">Cambiar criterio</button>
+                <button type="button" id="s1-ai-reject" class="btn-ghost btn-sm">Rechazar</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Comparador de Centros de Salud -->
+          <div class="card">
+            <div class="panel-header">
+              <h3>Comparar Centros (<span id="s1-comp-count">0</span>/2)</h3>
+              <button type="button" id="s1-clear-comp" class="btn-link">Limpiar</button>
+            </div>
+            <div id="s1-comp-box" class="empty-state">
+              Selecciona hasta 2 centros médicos para comparar distancia, costo y tiempo de espera.
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PANTALLA 2: PADRES Y MADRES - CAMPAÑAS DE VACUNACIÓN                -->
+    <!-- =================================================================== -->
+    <section id="view-familias" class="view-section hidden" aria-labelledby="title-familias">
+      <div class="section-header">
+        <h2 id="title-familias">Campañas de Vacunación Infantil y Control</h2>
+        <p>Consulta campañas activas según la edad de tu hijo, requisitos y registra su historial.</p>
+      </div>
+
+      <!-- Formulario de Búsqueda Infantil -->
+      <div class="control-bar card">
+        <div class="form-group">
+          <label for="s2-child-name">Nombre del niño/a</label>
+          <input type="text" id="s2-child-name" placeholder="Ej. Mateo" value="Mateo">
+        </div>
+        <div class="form-group">
+          <label for="s2-child-age">Rango de edad</label>
+          <select id="s2-child-age">
+            <option value="todas">Todas las edades</option>
+            <option value="0-1 años">Recién nacido a 1 año</option>
+            <option value="2-4 años">2 a 4 años</option>
+            <option value="5-11 años">5 a 11 años</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="s2-location">Ubicación / Distrito</label>
+          <select id="s2-location">
+            <option value="todas">Todas las ubicaciones</option>
+            <option value="Jesús María">Jesús María</option>
+            <option value="Los Olivos">Los Olivos</option>
+            <option value="Surco">Santiago de Surco</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="layout-grid-main">
+        <!-- Columna Principal: Tarjetas de Campañas -->
+        <div>
+          <h3 class="sub-heading">Campañas de Vacunación Disponibles</h3>
+          <div id="s2-campaigns-grid" class="cards-grid"></div>
+        </div>
+
+        <!-- Columna Lateral: Asistente IA e Historial de Vacunas -->
+        <aside class="sidebar-stack">
+          <!-- Asistente IA Vacunación -->
+          <div class="card ai-box">
+            <span class="ai-tag">✨ Asistente IA • Guía de Vacunación</span>
+            <p class="ai-intro">Identifica las dosis recomendadas según la edad ingresada.</p>
+            <button type="button" id="s2-ai-btn" class="btn-accent full-width">Consultar esquema por edad</button>
+
+            <div id="s2-ai-output" class="ai-response hidden">
+              <p id="s2-ai-text" class="ai-suggestion"></p>
+              <details class="ai-explain">
+                <summary>¿Por qué se recomienda?</summary>
+                <p id="s2-ai-reason"></p>
+              </details>
+              <div class="ai-controls">
+                <button type="button" id="s2-ai-accept" class="btn-primary btn-sm">Registrar como pendiente</button>
+                <button type="button" id="s2-ai-modify" class="btn-secondary btn-sm">Siguiente edad</button>
+                <button type="button" id="s2-ai-reject" class="btn-ghost btn-sm">Cerrar</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Historial de Vacunas -->
+          <div class="card">
+            <h3>Historial de Vacunas</h3>
+            <form id="s2-history-form" class="stacked-form">
+              <div class="form-group">
+                <label for="s2-vax-name">Vacuna aplicada</label>
+                <input type="text" id="s2-vax-name" placeholder="Ej. Refuerzo Polio / SPR" required>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="s2-vax-date">Fecha</label>
+                  <input type="date" id="s2-vax-date" required>
+                </div>
+                <div class="form-group">
+                  <label for="s2-vax-status">Estado</label>
+                  <select id="s2-vax-status">
+                    <option value="Aplicada">Aplicada</option>
+                    <option value="Programada">Programada</option>
+                  </select>
+                </div>
+              </div>
+              <button type="submit" class="btn-primary full-width">Guardar en Historial</button>
+            </form>
+
+            <ul id="s2-history-list" class="compact-list mt-1"></ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PANTALLA 3: ADULTOS MAYORES - INTERFAZ SIMPLIFICADA Y VOZ           -->
+    <!-- =================================================================== -->
+    <section id="view-mayores" class="view-section hidden senior-mode" aria-labelledby="title-mayores">
+      <div class="section-header">
+        <h2 id="title-mayores">Mis Citas y Controles Médicos</h2>
+        <p class="senior-subtitle">Realice sus reservas de forma fácil o use el asistente por voz guiado.</p>
+      </div>
+
+      <div class="layout-grid-senior">
+        <!-- Columna 1: Formulario Simplificado de Reserva -->
+        <div class="card">
+          <h3 class="senior-heading">1. Agendar Nueva Cita</h3>
+          <form id="s3-senior-form" class="senior-form">
+            <div class="form-group">
+              <label for="s3-patient">Su nombre completo</label>
+              <input type="text" id="s3-patient" placeholder="Escriba su nombre y apellido" required>
+            </div>
+            <div class="form-group">
+              <label for="s3-service">¿Qué atención necesita?</label>
+              <select id="s3-service">
+                <option value="Medicina General">Medicina General (Control)</option>
+                <option value="Cardiología">Cardiología (Corazón y Presión)</option>
+                <option value="Oftalmología">Oftalmología (Vista)</option>
+                <option value="Geriatría">Geriatría</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="s3-date">Elija el día</label>
+              <input type="date" id="s3-date" required>
+            </div>
+            <div class="form-group">
+              <label for="s3-time">Turno preferido</label>
+              <select id="s3-time">
+                <option value="Mañana (9:00 a. m.)">Mañana (9:00 a. m.)</option>
+                <option value="Media mañana (11:00 a. m.)">Media mañana (11:00 a. m.)</option>
+                <option value="Tarde (3:30 p. m.)">Tarde (3:30 p. m.)</option>
+              </select>
+            </div>
+            <button type="submit" class="btn-accent btn-large full-width">✓ Confirmar mi Cita</button>
+          </form>
+        </div>
+
+        <!-- Columna 2: Asistente Conversacional por Voz con Botones Grandes -->
+        <div class="card ai-box">
+          <span class="ai-tag">🎙️ Asistente IA por Voz • Ayuda Paso a Paso</span>
+          <p class="senior-text mt-1">Presione el botón grande para iniciar una reserva guiada sin escribir.</p>
+
+          <div id="s3-voice-dialog" class="voice-dialog" aria-live="polite">
+            <p id="s3-voice-prompt"><strong>Asistente:</strong> Hola, ¿desea agendar un control médico hoy?</p>
+          </div>
+
+          <div id="s3-voice-controls" class="voice-buttons-stack">
+            <button type="button" id="s3-voice-start" class="btn-primary btn-large full-width">
+              🎤 Hablar / Iniciar Guía Paso a Paso
+            </button>
+          </div>
+        </div>
+
+        <!-- Columna 3: Próximas Citas y Recordatorios Médicos -->
+        <div class="main-stack">
+          <div class="card">
+            <h3 class="senior-heading">2. Mis Próximas Citas y Estado</h3>
+            <ul id="s3-appointments-list" class="senior-list"></ul>
+          </div>
+
+          <div class="card reminder-card">
+            <h3 class="senior-heading">🔔 Recordatorios Médicos</h3>
+            <ul id="s3-reminders-list" class="senior-list">
+              <li>
+                <div>
+                  <strong>Toma de presión arterial</strong>
+                  <span>Hoy • 5:00 p. m.</span>
+                </div>
+                <button type="button" class="btn-accent btn-sm" onclick="acknowledgeReminder(this)">Marcar listo</button>
+              </li>
+              <li>
+                <div>
+                  <strong>Control de glucosa en ayunas</strong>
+                  <span>Viernes • 8:00 a. m.</span>
+                </div>
+                <button type="button" class="btn-accent btn-sm" onclick="acknowledgeReminder(this)">Marcar listo</button>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="main-footer">
+    <p>Salud Al Día • Plataforma Preventiva • Prototipo HCI & UX Design</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
